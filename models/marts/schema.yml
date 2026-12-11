@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Conformed customer dimension with lifetime value segmentation."
+    columns:
+      - name: customer_sk
+        tests: [unique, not_null]
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: customer_tier
+        tests:
+          - accepted_values:
+              values: ['Gold', 'Silver', 'Standard']
+
+  - name: dim_products
+    description: "Product catalog dimension with standardized USD pricing."
+    columns:
+      - name: product_sk
+        tests: [unique, not_null]
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: fct_orders
+    description: "Order grain fact table with Jinja-pivoted payment breakdown."
+    columns:
+      - name: order_sk
+        tests: [unique, not_null]
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_sk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_sk
+      - name: product_sk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_sk
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: ['completed', 'pending', 'returned', 'cancelled']
